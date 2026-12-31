@@ -232,7 +232,8 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen>
 
   void _loadSongOptionsPluginButtons() async {
     try {
-      final buttons = await PluginService.getPluginButtons(locationFilter: 'songopts');
+      final buttons =
+          await PluginService.getPluginButtons(locationFilter: 'songopts');
       if (mounted) {
         setState(() {
           _songOptionsPluginButtons = buttons;
@@ -296,17 +297,19 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen>
     final button = buttonData['button'];
     final iconName = button['icon'];
     final name = button['name'];
-    
+
     return _buildPlaylistOptionButton(
-      icon: PluginService.getIconFromName(iconName),
-      label: name,
-      onTap: () { handlePluginButtonTap(buttonData, context, dominantColor); Navigator.pop(context); }
-    );
+        icon: PluginService.getIconFromName(iconName),
+        label: name,
+        onTap: () {
+          handlePluginButtonTap(buttonData, context, dominantColor);
+          Navigator.pop(context);
+        });
   }
 
   void _showPlaylistPopup(BuildContext context) async {
     final currentSong = widget.song;
-    final List<Map<String, dynamic>> pluginButtons = 
+    final List<Map<String, dynamic>> pluginButtons =
         await PluginService.getPluginButtons(locationFilter: 'songopts');
     showDialog(
       context: context,
@@ -395,16 +398,15 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen>
                         },
                         isDestructive: true,
                       ),
-		      if (pluginButtons.isNotEmpty) ...[
+                      if (pluginButtons.isNotEmpty) ...[
                         const SizedBox(height: 12),
                         Divider(
                           color: dominantColor.withValues(alpha: 0.2),
                           height: 1,
                         ),
                         const SizedBox(height: 12),
-                        ...pluginButtons.map((buttonData) => 
-                          _buildPluginButtonTile(buttonData)
-                        ),
+                        ...pluginButtons.map(
+                            (buttonData) => _buildPluginButtonTile(buttonData)),
                       ],
                     ],
                   ),
@@ -818,20 +820,22 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen>
           context: context,
           builder: (context) => AlertDialog(
             backgroundColor: dominantColor.withAlpha(30),
-            title: Text('Delete Song?', style: GoogleFonts.inter(color: Colors.white)),
+            title: Text('Delete Song?',
+                style: GoogleFonts.inter(color: Colors.white)),
             content: Text('This will permanently delete "${song.title}"',
-	      style: GoogleFonts.inter(color: Colors.white70)),
+                style: GoogleFonts.inter(color: Colors.white70)),
             actions: [
               TextButton(
-                child: Text('Cancel', style: GoogleFonts.inter(color: Colors.white70)),
+                child: Text('Cancel',
+                    style: GoogleFonts.inter(color: Colors.white70)),
                 onPressed: () {
                   ScaffoldMessenger.of(context).hideCurrentSnackBar();
                   Navigator.pop(context, false);
                 },
               ),
               TextButton(
-                child:
-                    Text('Delete', style: GoogleFonts.inter(color: Colors.redAccent)),
+                child: Text('Delete',
+                    style: GoogleFonts.inter(color: Colors.redAccent)),
                 onPressed: () {
                   ScaffoldMessenger.of(context).hideCurrentSnackBar();
                   Navigator.pop(context, true);
@@ -1058,10 +1062,12 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen>
     _lrcData = lrc_pkg.Lrc(
       lyrics: [],
       type: lrc_pkg.LrcTypes.extended_enhanced,
-      artist: currentSong.artist,
-      album: currentSong.album,
-      title: currentSong.title,
-      length: currentSong.duration.inSeconds.toString(),
+      tags: {
+        'ar': currentSong.artist,
+        'al': currentSong.album,
+        'ti': currentSong.title,
+        lrc_pkg.Lrc.kLengthTag: currentSong.duration.inSeconds.toString(),
+      },
     );
     _updateLyricsStatus();
   }
@@ -1116,7 +1122,7 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen>
               await _updateDominantColor();
               widget.service.updatePlaylist(widget.songList, currentIndex);
               widget.service.updateMetadata();
-	      return;
+              return;
             }
           }
         }
@@ -1144,10 +1150,10 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen>
           currentSong.duration.inSeconds.toDouble(),
         );
         await rust_api.seekToPosition(position: seekPosition);
-	if (_showLyrics && _lyricsOverlayKey.currentState != null) {
-  	  _lyricsOverlayKey.currentState!.updateCurrentLyric();
-  	  _lyricsOverlayKey.currentState!.scrollToCurrentLyric();
-  	}
+        if (_showLyrics && _lyricsOverlayKey.currentState != null) {
+          _lyricsOverlayKey.currentState!.updateCurrentLyric();
+          _lyricsOverlayKey.currentState!.scrollToCurrentLyric();
+        }
         //if (!isPlaying && mounted) {
         //  setState(() {
         //    isPlaying = true;
@@ -1775,88 +1781,107 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen>
                                 const EdgeInsets.symmetric(horizontal: 32.0),
                             child: Column(
                               children: [
-				Hero(
-				  tag: 'title-${currentSong.path}',
-				  flightShuttleBuilder: (flightContext, animation, flightDirection, fromHeroContext, toHeroContext) {
-				    final textWidget = flightDirection == HeroFlightDirection.push
-				        ? toHeroContext.widget
-				        : fromHeroContext.widget;
-				    
-				    return AnimatedBuilder(
-				      animation: animation,
-				      builder: (context, child) {
-				        return Transform.translate(
-				          offset: Offset(0, -20 * (1 - animation.value)),
-				          child: Opacity(
-				            opacity: Tween<double>(begin: 0.0, end: 1.0)
-				                .animate(CurvedAnimation(
-				                  parent: animation,
-				                  curve: Interval(0.5, 1.0),
-				                ))
-				                .value,
-				            child: child,
-				          ),
-				        );
-				      },
-				      child: textWidget,
-				    );
-				  },
-				  child: Material(
-				    color: Colors.transparent,
-				    child: GlowText(
-				      currentSong.title,
-				      style: TextStyle(
-				        color: dominantColor.computeLuminance() > 0.01
-				            ? dominantColor
-				            : Theme.of(context).textTheme.bodyLarge?.color,
-				        fontSize: 28,
-				        fontWeight: FontWeight.w700,
-				      ),
-				      textAlign: TextAlign.center,
-				      maxLines: 1,
-				      overflow: TextOverflow.ellipsis,
-				    ),
-				  ),
-				),
-				const SizedBox(height: 4),
-				Hero(
-				  tag: 'artist-${currentSong.path}',
-				  flightShuttleBuilder: (flightContext, animation, flightDirection, fromHeroContext, toHeroContext) {
-				    final textWidget = flightDirection == HeroFlightDirection.push
-				        ? toHeroContext.widget
-				        : fromHeroContext.widget;
-				    
-				    return AnimatedBuilder(
-				      animation: animation,
-				      builder: (context, child) {
-				        return Transform.translate(
-				          offset: Offset(0, -20 * (1 - animation.value)),
-				          child: Opacity(
-				            opacity: Tween<double>(begin: 0.0, end: 1.0)
-				                .animate(CurvedAnimation(
-				                  parent: animation,
-				                  curve: Interval(0.6, 1.0),
-				                ))
-				                .value,
-				            child: child,
-				          ),
-				        );
-				      },
-				      child: textWidget,
-				    );
-				  },
-				  child: Material(
-				    color: Colors.transparent,
-				    child: Text(
-				      currentSong.artist,
-				      style: TextStyle(
-				        color: textColor.withValues(alpha: 0.8),
-				        fontSize: 16,
-				      ),
-				      textAlign: TextAlign.center,
-				    ),
-				  ),
-				),
+                                Hero(
+                                  tag: 'title-${currentSong.path}',
+                                  flightShuttleBuilder: (flightContext,
+                                      animation,
+                                      flightDirection,
+                                      fromHeroContext,
+                                      toHeroContext) {
+                                    final textWidget = flightDirection ==
+                                            HeroFlightDirection.push
+                                        ? toHeroContext.widget
+                                        : fromHeroContext.widget;
+
+                                    return AnimatedBuilder(
+                                      animation: animation,
+                                      builder: (context, child) {
+                                        return Transform.translate(
+                                          offset: Offset(
+                                              0, -20 * (1 - animation.value)),
+                                          child: Opacity(
+                                            opacity: Tween<double>(
+                                                    begin: 0.0, end: 1.0)
+                                                .animate(CurvedAnimation(
+                                                  parent: animation,
+                                                  curve: Interval(0.5, 1.0),
+                                                ))
+                                                .value,
+                                            child: child,
+                                          ),
+                                        );
+                                      },
+                                      child: textWidget,
+                                    );
+                                  },
+                                  child: Material(
+                                    color: Colors.transparent,
+                                    child: GlowText(
+                                      currentSong.title,
+                                      style: TextStyle(
+                                        color:
+                                            dominantColor.computeLuminance() >
+                                                    0.01
+                                                ? dominantColor
+                                                : Theme.of(context)
+                                                    .textTheme
+                                                    .bodyLarge
+                                                    ?.color,
+                                        fontSize: 28,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Hero(
+                                  tag: 'artist-${currentSong.path}',
+                                  flightShuttleBuilder: (flightContext,
+                                      animation,
+                                      flightDirection,
+                                      fromHeroContext,
+                                      toHeroContext) {
+                                    final textWidget = flightDirection ==
+                                            HeroFlightDirection.push
+                                        ? toHeroContext.widget
+                                        : fromHeroContext.widget;
+
+                                    return AnimatedBuilder(
+                                      animation: animation,
+                                      builder: (context, child) {
+                                        return Transform.translate(
+                                          offset: Offset(
+                                              0, -20 * (1 - animation.value)),
+                                          child: Opacity(
+                                            opacity: Tween<double>(
+                                                    begin: 0.0, end: 1.0)
+                                                .animate(CurvedAnimation(
+                                                  parent: animation,
+                                                  curve: Interval(0.6, 1.0),
+                                                ))
+                                                .value,
+                                            child: child,
+                                          ),
+                                        );
+                                      },
+                                      child: textWidget,
+                                    );
+                                  },
+                                  child: Material(
+                                    color: Colors.transparent,
+                                    child: Text(
+                                      currentSong.artist,
+                                      style: TextStyle(
+                                        color: textColor.withValues(alpha: 0.8),
+                                        fontSize: 16,
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -1969,7 +1994,7 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen>
                                 child: LyricsOverlay(
                                   isPlaying: isPlaying,
                                   //key: ValueKey(currentSong.path),
-				  key: _lyricsOverlayKey,
+                                  key: _lyricsOverlayKey,
                                   lrc: _lrcData!,
                                   currentPosition: Duration(
                                     seconds: (_currentSliderValue *
@@ -2207,13 +2232,13 @@ class _MusicPlayerScreenState extends State<MusicPlayerScreen>
                                       ),
                                       const SizedBox(width: 16),
                                       DynamicIconButton(
-                                        icon:
-                                            _repeatMode == AdiRepeatMode.repeatOnce
-                                                ? Broken.repeate_one
-                                                : _repeatMode ==
-                                                        AdiRepeatMode.repeatAll
-                                                    ? Broken.repeat
-                                                    : Broken.arrow_2,
+                                        icon: _repeatMode ==
+                                                AdiRepeatMode.repeatOnce
+                                            ? Broken.repeate_one
+                                            : _repeatMode ==
+                                                    AdiRepeatMode.repeatAll
+                                                ? Broken.repeat
+                                                : Broken.arrow_2,
                                         onPressed: _toggleAdiRepeatMode,
                                         backgroundColor: dominantColor,
                                       ),
@@ -2624,11 +2649,11 @@ class _LyricsOverlayState extends State<LyricsOverlay>
       // Scroll to estimated position if key is not available
       final estimatedPosition = index * 85.0; // Approximate item height
       final viewportHeight = _scrollController.position.viewportDimension;
-      
+
       // Always center the lyric in the viewport
       final targetPos = (estimatedPosition - viewportHeight / 2 + 85.0 / 2)
           .clamp(0.0, _scrollController.position.maxScrollExtent);
-      
+
       _scrollController.animateTo(
         targetPos,
         duration: const Duration(milliseconds: 800),
@@ -2894,7 +2919,8 @@ class _LyricsOverlayState extends State<LyricsOverlay>
     super.didUpdateWidget(oldWidget);
     updateCurrentLyric();
 
-    if ((widget.currentPosition - oldWidget.currentPosition).inSeconds.abs() > 5) {
+    if ((widget.currentPosition - oldWidget.currentPosition).inSeconds.abs() >
+        5) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         scrollToCurrentLyric();
       });
@@ -2926,14 +2952,14 @@ class _LyricsOverlayState extends State<LyricsOverlay>
   void updateCurrentLyric() {
     int newIndex = -1;
     final currentPos = widget.currentPosition;
-    
+
     var low = 0;
     var high = widget.lrc.lyrics.length - 1;
-    
+
     while (low <= high) {
       final mid = (low + high) ~/ 2;
       final midTimestamp = widget.lrc.lyrics[mid].timestamp;
-      
+
       if (midTimestamp <= currentPos) {
         newIndex = mid;
         low = mid + 1;
@@ -2941,7 +2967,7 @@ class _LyricsOverlayState extends State<LyricsOverlay>
         high = mid - 1;
       }
     }
-    
+
     if (newIndex != _currentLyricNotifier.value) {
       _currentLyricNotifier.value = newIndex;
     }

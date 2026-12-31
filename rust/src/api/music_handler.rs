@@ -100,7 +100,9 @@ impl CDStreamSource {
 
         // Convert entire buffer to samples at once
         self.samples = buffer_slice[..bytes_read]
-            .chunks_exact(2)
+            .as_chunks::<2>()
+            .0
+            .iter()
             .map(|chunk| i16::from_le_bytes([chunk[0], chunk[1]]) as f32 / 32768.0)
             .collect();
 
@@ -616,7 +618,7 @@ impl AudioPlayer {
                             }
                         });
                     } else {
-                        println!("Failed to open file: {}", &path);
+                        println!("Failed to open file: {}", path);
                     }
                 }
                 PlayerMessage::PreloadNext { path } => {
@@ -709,7 +711,7 @@ impl AudioPlayer {
                             }
                         });
                     } else {
-                        println!("Failed to open file: {}", &path);
+                        println!("Failed to open file: {}", path);
                     }
                 }
                 PlayerMessage::Seek(position) => {
@@ -1577,7 +1579,7 @@ pub fn download_to_temp(query: String, flags: Option<String>) -> Result<String, 
             let search_query = format!("ytsearch1:{}", query);
 
             let mut cmd = Command::new("yt-dlp");
-            
+
             cmd.args([
                 "-f", "bestaudio",
                 "--extract-audio",
@@ -1602,7 +1604,7 @@ pub fn download_to_temp(query: String, flags: Option<String>) -> Result<String, 
             for flag in parsed_flags {
                 cmd.arg(flag);
             }
-            
+
             let mut child: Child = cmd
                 .spawn()
                 .map_err(|e| format!("Failed to start download: {}", e))?;
@@ -1642,7 +1644,10 @@ pub fn download_to_temp(query: String, flags: Option<String>) -> Result<String, 
                 }
             }
 
-            Err(format!("No {} file found after download", audio_format.to_uppercase()).into())
+            Err(format!(
+                "No {} file found after download",
+                audio_format.to_uppercase()
+            ))
         })();
         tx.send(result).unwrap();
     });

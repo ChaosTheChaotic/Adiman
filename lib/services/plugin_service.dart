@@ -10,7 +10,7 @@ import 'package:adiman/widgets/plugin_popup.dart';
 class PluginService {
   static IconData getIconFromName(String? iconName) {
     if (iconName == null) return Broken.cpu;
-    
+
     final iconMap = {
       'settings': Broken.setting_2,
       'playlist': Broken.music_playlist,
@@ -29,14 +29,14 @@ class PluginService {
       'arrow_down': Broken.arrow_down,
       'heart': Broken.heart,
     };
-    
+
     return iconMap[iconName] ?? Broken.cpu;
   }
 
   static String getScreenTitle(Map<String, dynamic> screen) {
     return screen['title'] ?? 'Plugin Screen';
   }
-  
+
   static String getPopupTitle(Map<String, dynamic> popup) {
     return popup['title'] ?? 'Plugin Popup';
   }
@@ -69,13 +69,14 @@ class PluginService {
     try {
       final screensJson = await plugin_api.getAllScreens();
       final List<dynamic> decoded = jsonDecode(screensJson);
-      
+
       // Find the screen for this plugin
       final screenData = decoded.firstWhere(
-        (item) => item[0] == pluginPath && getScreenTitle(item[1]) == screenName,
+        (item) =>
+            item[0] == pluginPath && getScreenTitle(item[1]) == screenName,
         orElse: () => null,
       );
-      
+
       if (screenData != null) {
         final screen = screenData[1];
         navigateToPluginScreen(context, pluginPath, screen, dominantColor);
@@ -101,13 +102,13 @@ class PluginService {
     try {
       final popupsJson = await plugin_api.getAllPopups();
       final List<dynamic> decoded = jsonDecode(popupsJson);
-      
+
       // Find the popup for this plugin
       final popupData = decoded.firstWhere(
         (item) => item[0] == pluginPath && getPopupTitle(item[1]) == popupName,
         orElse: () => null,
       );
-      
+
       if (popupData != null) {
         final popup = popupData[1];
         showPluginPopupDialog(context, pluginPath, popup, dominantColor);
@@ -161,7 +162,8 @@ class PluginService {
     String? locationFilter,
   }) async {
     try {
-      final buttonsJson = await plugin_api.getAllButtons(locationFilter: locationFilter);
+      final buttonsJson =
+          await plugin_api.getAllButtons(locationFilter: locationFilter);
       final List<dynamic> decoded = jsonDecode(buttonsJson);
       return decoded.map((item) {
         return {
@@ -176,10 +178,11 @@ class PluginService {
   }
 }
 
-void handlePluginButtonTap(Map<String, dynamic> buttonData, BuildContext context, Color currentColor) {
+void handlePluginButtonTap(
+    Map<String, dynamic> buttonData, BuildContext context, Color currentColor) {
   final pluginPath = buttonData['pluginPath'];
   final button = buttonData['button'];
-  
+
   PluginService.handleButtonCallback(
     context: context,
     callback: button['callback'],

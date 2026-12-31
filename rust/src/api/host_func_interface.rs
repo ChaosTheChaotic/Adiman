@@ -926,7 +926,9 @@ pub fn add_functions(b: PluginBuilder) -> PluginBuilder {
         // Unsafe filesystem functions
         generic_func!(unsafe_create_file(path: String, content: Option<String>) -> bool),
         generic_func!(unsafe_check_entity_exists(path: String, follow_symlinks: bool) -> bool),
-        generic_func!(unsafe_entity_type(path: String, follow_symlinks: bool) -> Option<EntityType>),
+        generic_func!(
+            unsafe_entity_type(path: String, follow_symlinks: bool) -> Option<EntityType>
+        ),
         generic_func!(unsafe_write_file(path: String, content: String) -> bool),
         generic_func!(unsafe_delete_file(path: String) -> bool),
         generic_func!(unsafe_delete_dir(path: String) -> bool),

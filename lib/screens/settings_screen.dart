@@ -262,12 +262,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   void _loadSettingsPluginButtons() async {
     try {
-      final buttons = await PluginService.getPluginButtons(locationFilter: 'settings');
+      final buttons =
+          await PluginService.getPluginButtons(locationFilter: 'settings');
       setState(() {
         _settingsPluginButtons = buttons;
       });
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(AdiSnackbar(content: 'Error loading settings plugin buttons $e'));
+      ScaffoldMessenger.of(context).showSnackBar(
+          AdiSnackbar(content: 'Error loading settings plugin buttons $e'));
       print('Error loading settings plugin buttons: $e');
     }
   }
@@ -276,12 +278,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final button = buttonData['button'];
     final iconName = button['icon'];
     final name = button['name'];
-    
+
     return _buildActionButton(
       icon: PluginService.getIconFromName(iconName),
       label: name,
       isLoading: false,
-      onPressed: () => handlePluginButtonTap(buttonData, context, _currentColor),
+      onPressed: () =>
+          handlePluginButtonTap(buttonData, context, _currentColor),
     );
   }
 
@@ -1333,7 +1336,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(AdiSnackbar(
             backgroundColor: _currentColor,
-            content: 'Music player restarted successfully, audio might not work until you go into the music player (click on the miniplyaer)',
+            content:
+                'Music player restarted successfully, audio might not work until you go into the music player (click on the miniplyaer)',
           ));
         }
       } else {
@@ -1621,12 +1625,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                 title: 'Edge breathing effect',
                                 value: _edgeBreathe,
                                 onChanged: _saveEdgeBreathe),
-			    _buildActionButton(
-			      icon: Broken.refresh,
-			      label: "Restart backend player (only use if something wrong)",
-			      isLoading: false,
-			      onPressed: _restartPlayer,
-			    ),
+                            _buildActionButton(
+                              icon: Broken.refresh,
+                              label:
+                                  "Restart backend player (only use if something wrong)",
+                              isLoading: false,
+                              onPressed: _restartPlayer,
+                            ),
                           ],
                         ),
                         _buildSettingsExpansionTile(
@@ -1660,7 +1665,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             icon: Broken.sound,
                             initiallyExpanded: false,
                             children: [
-			      _buildSeekbarTypeSelector(),
+                              _buildSeekbarTypeSelector(),
                               ListTile(
                                 title: Text('Waveform Bars Count',
                                     style: TextStyle(color: textColor)),
@@ -1915,13 +1920,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   value: _enableAutoUpdater,
                                   onChanged: _saveEnableAutoUpdater),
                             ]),
-			    if (_settingsPluginButtons.isNotEmpty) ...[ 
-			      _buildSettingsExpansionTile(
-			        title: 'Plugin Actions',
-			        icon: Broken.cpu,
-			        children: _settingsPluginButtons.map(_buildSettingsPluginButtonTile).toList(),
-			      ),
-		      ]
+                        if (_settingsPluginButtons.isNotEmpty) ...[
+                          _buildSettingsExpansionTile(
+                            title: 'Plugin Actions',
+                            icon: Broken.cpu,
+                            children: _settingsPluginButtons
+                                .map(_buildSettingsPluginButtonTile)
+                                .toList(),
+                          ),
+                        ]
                       ],
                     ),
                   ),

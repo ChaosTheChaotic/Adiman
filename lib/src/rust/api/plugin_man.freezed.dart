@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'plugin_man.dart';
@@ -9,6 +9,7 @@ part of 'plugin_man.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -18,19 +19,24 @@ mixin _$ConfigTypes {
 
   @override
   bool operator ==(Object other) {
+    final _this = this as ConfigTypes;
     return identical(this, other) ||
         (other.runtimeType == runtimeType &&
             other is ConfigTypes &&
-            const DeepCollectionEquality().equals(other.field0, field0));
+            const DeepCollectionEquality().equals(other.field0, _this.field0));
   }
 
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, const DeepCollectionEquality().hash(field0));
+  int get hashCode {
+    final _this = this as ConfigTypes;
+    return Object.hash(
+        runtimeType, const DeepCollectionEquality().hash(_this.field0));
+  }
 
   @override
   String toString() {
-    return 'ConfigTypes(field0: $field0)';
+    final _this = this as ConfigTypes;
+    return 'ConfigTypes(field0: ${_this.field0})';
   }
 }
 
@@ -324,7 +330,9 @@ class ConfigTypes_String extends ConfigTypes {
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, field0);
+  int get hashCode {
+    return Object.hash(runtimeType, field0);
+  }
 
   @override
   String toString() {
@@ -389,7 +397,9 @@ class ConfigTypes_Bool extends ConfigTypes {
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, field0);
+  int get hashCode {
+    return Object.hash(runtimeType, field0);
+  }
 
   @override
   String toString() {
@@ -454,7 +464,9 @@ class ConfigTypes_Int extends ConfigTypes {
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, field0);
+  int get hashCode {
+    return Object.hash(runtimeType, field0);
+  }
 
   @override
   String toString() {
@@ -519,7 +531,9 @@ class ConfigTypes_UInt extends ConfigTypes {
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, field0);
+  int get hashCode {
+    return Object.hash(runtimeType, field0);
+  }
 
   @override
   String toString() {
@@ -584,7 +598,9 @@ class ConfigTypes_BigInt extends ConfigTypes {
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, field0);
+  int get hashCode {
+    return Object.hash(runtimeType, field0);
+  }
 
   @override
   String toString() {
@@ -649,7 +665,9 @@ class ConfigTypes_BigUInt extends ConfigTypes {
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, field0);
+  int get hashCode {
+    return Object.hash(runtimeType, field0);
+  }
 
   @override
   String toString() {
@@ -714,7 +732,9 @@ class ConfigTypes_Float extends ConfigTypes {
   }
 
   @override
-  int get hashCode => Object.hash(runtimeType, field0);
+  int get hashCode {
+    return Object.hash(runtimeType, field0);
+  }
 
   @override
   String toString() {

@@ -143,7 +143,7 @@ pub async fn update_executable(arch: String, expath: String) -> bool {
     let dtr = match std::path::PathBuf::from(&expath).parent() {
         Some(path) => path.to_path_buf(),
         None => {
-            println!("Failed to get parent of executable path: {}", &expath);
+            println!("Failed to get parent of executable path: {}", expath);
             return false;
         }
     };

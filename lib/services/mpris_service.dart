@@ -38,7 +38,7 @@ class AdimanService extends MPRISService {
           supportShuffle: false,
           //Not supported yet but the person who made the package decided it was a good idea to lock the mpris updates behind supportLoopStatus so it must be true if u want ur music to update at all
           supportLoopStatus: true,
-	  emitSeekedSignal: true,
+          emitSeekedSignal: true,
         ) {
     playbackStatus = PlaybackStatus.stopped;
     _startPositionUpdates();
@@ -48,7 +48,7 @@ class AdimanService extends MPRISService {
     // Update position every second
     _positionUpdateTimer = Timer.periodic(Duration(seconds: 1), (timer) async {
       if (_isUpdatingPosition || _currentSong == null) return;
-      
+
       try {
         _isUpdatingPosition = true;
         final position = await rust_api.getPlaybackPosition();
@@ -262,7 +262,8 @@ class AdimanService extends MPRISService {
     try {
       final position = await rust_api.getPlaybackPosition();
       if (position > 0) {
-        updatePosition(Duration(milliseconds: (position * 1000).round()), forceEmitSeeked: true);
+        updatePosition(Duration(milliseconds: (position * 1000).round()),
+            forceEmitSeeked: true);
       }
     } catch (e) {
       print('Error updating position after seek: $e');
@@ -275,7 +276,8 @@ class AdimanService extends MPRISService {
     try {
       final currentPosition = await rust_api.getPlaybackPosition();
       if (currentPosition > 0) {
-        updatePosition(Duration(milliseconds: (currentPosition * 1000).round()), forceEmitSeeked: true);
+        updatePosition(Duration(milliseconds: (currentPosition * 1000).round()),
+            forceEmitSeeked: true);
       }
     } catch (e) {
       print('Error updating position after setPosition: $e');

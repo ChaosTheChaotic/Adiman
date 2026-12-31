@@ -140,33 +140,37 @@ class _SongSelectionScreenState extends State<SongSelectionScreen>
 
   void _loadSelectPlaylistPluginButtons() async {
     try {
-      final buttons = await PluginService.getPluginButtons(locationFilter: 'selectplaylist');
+      final buttons = await PluginService.getPluginButtons(
+          locationFilter: 'selectplaylist');
       setState(() {
         _selectPlaylistPluginButtons = buttons;
       });
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(AdiSnackbar(content: 'Error loading playlist plugin buttons $e'));
+      ScaffoldMessenger.of(context).showSnackBar(
+          AdiSnackbar(content: 'Error loading playlist plugin buttons $e'));
       print('Error loading select playlist plugin buttons: $e');
     }
   }
 
   void _loadPluginDrawerButtons() async {
     try {
-      final buttons = await PluginService.getPluginButtons(locationFilter: 'drawer');
+      final buttons =
+          await PluginService.getPluginButtons(locationFilter: 'drawer');
       setState(() {
         _drawerPluginButtons = buttons;
       });
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(AdiSnackbar(content: 'Error loading plugin drawer buttons $e'));
+      ScaffoldMessenger.of(context).showSnackBar(
+          AdiSnackbar(content: 'Error loading plugin drawer buttons $e'));
       print('Error loading plugin drawer buttons: $e');
     }
   }
-  
+
   Widget _buildPluginButtonTile(Map<String, dynamic> buttonData) {
     final button = buttonData['button'];
     final iconName = button['icon'];
     final name = button['name'];
-    
+
     return _buildMenuTile(
       icon: PluginService.getIconFromName(iconName),
       title: name,
@@ -178,12 +182,14 @@ class _SongSelectionScreenState extends State<SongSelectionScreen>
     final button = buttonData['button'];
     final iconName = button['icon'];
     final name = button['name'];
-    
+
     return _buildPlaylistOptionButton(
-      icon: PluginService.getIconFromName(iconName),
-      label: name,
-      onTap: () { handlePluginButtonTap(buttonData, context, dominantColor); Navigator.pop(context); }
-    );
+        icon: PluginService.getIconFromName(iconName),
+        label: name,
+        onTap: () {
+          handlePluginButtonTap(buttonData, context, dominantColor);
+          Navigator.pop(context);
+        });
   }
 
   void _updateDominantColor() {
@@ -262,7 +268,7 @@ class _SongSelectionScreenState extends State<SongSelectionScreen>
     double offset = _scrollController.offset;
     const double deltaThreshold = 5.0;
     final bool isScrollable = _scrollController.position.maxScrollExtent > 0;
-    
+
     if (!isScrollable) {
       // If not scrollable, always show the header
       if (_extraHeaderController.value != 1.0) {
@@ -757,15 +763,16 @@ class _SongSelectionScreenState extends State<SongSelectionScreen>
                               ),
                             ),
                           ),
-			  if (_selectPlaylistPluginButtons.isNotEmpty) ...[
-			    const SizedBox(height: 16),
-			    Divider(
-			      color: dominantColor.withValues(alpha: 0.2),
-			      height: 1,
-			    ),
-			    const SizedBox(height: 16),
-			    ..._selectPlaylistPluginButtons.map(_buildSelectPlaylistPluginButton),
-			  ],
+                          if (_selectPlaylistPluginButtons.isNotEmpty) ...[
+                            const SizedBox(height: 16),
+                            Divider(
+                              color: dominantColor.withValues(alpha: 0.2),
+                              height: 1,
+                            ),
+                            const SizedBox(height: 16),
+                            ..._selectPlaylistPluginButtons
+                                .map(_buildSelectPlaylistPluginButton),
+                          ],
                         ],
                       ),
                     ),
@@ -2232,20 +2239,18 @@ class _SongSelectionScreenState extends State<SongSelectionScreen>
               ),
             )
           else
-            ...changes
-                .map((change) => Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 2),
-                      child: Text(
-                        '• $change',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 11,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ))
-                ,
+            ...changes.map((change) => Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 2),
+                  child: Text(
+                    '• $change',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 11,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                )),
         ],
       ),
     );
@@ -2445,7 +2450,7 @@ class _SongSelectionScreenState extends State<SongSelectionScreen>
               TextButton(
                 child: Text(
                   'Cancel',
-		  style: GoogleFonts.inter(color: Colors.white70),
+                  style: GoogleFonts.inter(color: Colors.white70),
                 ),
                 onPressed: () {
                   ScaffoldMessenger.of(context).hideCurrentSnackBar();
@@ -3204,147 +3209,154 @@ class _SongSelectionScreenState extends State<SongSelectionScreen>
                         ),
                         Expanded(
                           child: ListView(
-                            padding: const EdgeInsets.all(16),
-                            children: [
-                              _buildMenuTile(
-                                icon: Broken.setting_2,
-                                title: 'Settings',
-                                onTap: () {
-                                  ScaffoldMessenger.of(context)
-                                      .hideCurrentSnackBar();
-                                  Navigator.pop(context);
-                                  Navigator.push(
-                                    context,
-                                    NamidaPageTransitions.createRoute(
-                                      SettingsScreen(
-                                        onReloadLibrary: _loadSongs,
-                                        currentPlaylistName:
-                                            _currentPlaylistName,
-                                        onMusicFolderChanged: (newPath) {
-                                          setState(() {
-                                            _musicFolder = newPath;
-                                            _currentPlaylistName = null;
-                                            currentMusicDirectory = newPath;
-                                          });
-                                          _loadSongs();
-                                        },
-                                        currentSong: currentSong,
-                                        currentIndex: currentIndex,
-                                        dominantColor: dominantColor,
-                                        service: service,
-                                        songs: displayedSongs,
-                                        musicFolder: _musicFolder,
-                                        onUpdateMiniPlayer: (
-                                          newSong,
-                                          newIndex,
-                                          newColor,
-                                        ) {
-                                          setState(() {
-                                            currentSong = newSong;
-                                            currentIndex = newIndex;
-                                            dominantColor = newColor;
-                                            showMiniPlayer = true;
-                                          });
-                                        },
-                                        updateThemeColor:
-                                            widget.updateThemeColor,
+                              padding: const EdgeInsets.all(16),
+                              children: [
+                                _buildMenuTile(
+                                  icon: Broken.setting_2,
+                                  title: 'Settings',
+                                  onTap: () {
+                                    ScaffoldMessenger.of(context)
+                                        .hideCurrentSnackBar();
+                                    Navigator.pop(context);
+                                    Navigator.push(
+                                      context,
+                                      NamidaPageTransitions.createRoute(
+                                        SettingsScreen(
+                                          onReloadLibrary: _loadSongs,
+                                          currentPlaylistName:
+                                              _currentPlaylistName,
+                                          onMusicFolderChanged: (newPath) {
+                                            setState(() {
+                                              _musicFolder = newPath;
+                                              _currentPlaylistName = null;
+                                              currentMusicDirectory = newPath;
+                                            });
+                                            _loadSongs();
+                                          },
+                                          currentSong: currentSong,
+                                          currentIndex: currentIndex,
+                                          dominantColor: dominantColor,
+                                          service: service,
+                                          songs: displayedSongs,
+                                          musicFolder: _musicFolder,
+                                          onUpdateMiniPlayer: (
+                                            newSong,
+                                            newIndex,
+                                            newColor,
+                                          ) {
+                                            setState(() {
+                                              currentSong = newSong;
+                                              currentIndex = newIndex;
+                                              dominantColor = newColor;
+                                              showMiniPlayer = true;
+                                            });
+                                          },
+                                          updateThemeColor:
+                                              widget.updateThemeColor,
+                                        ),
                                       ),
-                                    ),
-                                  ).then((_) => _getVimBindings());
-                                },
-                              ),
-                              _buildMenuTile(
-                                icon: Broken.music_playlist,
-                                title: 'Playlists',
-                                onTap: () async {
-                                  ScaffoldMessenger.of(context)
-                                      .hideCurrentSnackBar();
-                                  Navigator.pop(context);
-                                  await _showPlaylistSelectionPopup();
-                                },
-                              ),
-                              _buildMenuTile(
-                                icon: Broken.document_download,
-                                title: 'Download Songs (yt-dlp required)',
-                                onTap: () {
-                                  _pauseSong();
-                                  ScaffoldMessenger.of(context)
-                                      .hideCurrentSnackBar();
-                                  Navigator.pop(context);
-                                  Navigator.push(
-                                    context,
-                                    NamidaPageTransitions.createRoute(
-                                      DownloadScreen(
-                                        service: service,
-                                        musicFolder: _musicFolder,
-                                        onReloadLibrary: _loadSongs,
+                                    ).then((_) => _getVimBindings());
+                                  },
+                                ),
+                                _buildMenuTile(
+                                  icon: Broken.music_playlist,
+                                  title: 'Playlists',
+                                  onTap: () async {
+                                    ScaffoldMessenger.of(context)
+                                        .hideCurrentSnackBar();
+                                    Navigator.pop(context);
+                                    await _showPlaylistSelectionPopup();
+                                  },
+                                ),
+                                _buildMenuTile(
+                                  icon: Broken.document_download,
+                                  title: 'Download Songs (yt-dlp required)',
+                                  onTap: () {
+                                    _pauseSong();
+                                    ScaffoldMessenger.of(context)
+                                        .hideCurrentSnackBar();
+                                    Navigator.pop(context);
+                                    Navigator.push(
+                                      context,
+                                      NamidaPageTransitions.createRoute(
+                                        DownloadScreen(
+                                          service: service,
+                                          musicFolder: _musicFolder,
+                                          onReloadLibrary: _loadSongs,
+                                        ),
                                       ),
-                                    ),
-                                  );
-                                },
-                              ),
-                              SharedPreferencesService.instance
-                                          .getBool('enablePlugins') ??
-                                      false
-                                  ? _buildMenuTile(
-                                      icon: Broken.cpu,
-                                      title: 'Plugins',
-                                      onTap: () {
-                                        ScaffoldMessenger.of(context)
-                                            .hideCurrentSnackBar();
-                                        Navigator.pop(context);
-                                        Navigator.push(
-                                          context,
-                                          NamidaPageTransitions.createRoute(
-                                            PluginsScreen(
-                                              onReloadLibrary: _loadSongs,
+                                    );
+                                  },
+                                ),
+                                SharedPreferencesService.instance
+                                            .getBool('enablePlugins') ??
+                                        false
+                                    ? _buildMenuTile(
+                                        icon: Broken.cpu,
+                                        title: 'Plugins',
+                                        onTap: () {
+                                          ScaffoldMessenger.of(context)
+                                              .hideCurrentSnackBar();
+                                          Navigator.pop(context);
+                                          Navigator.push(
+                                            context,
+                                            NamidaPageTransitions.createRoute(
+                                              PluginsScreen(
+                                                onReloadLibrary: _loadSongs,
+                                              ),
                                             ),
-                                          ),
-					).then((_) {
-    					  _loadPluginDrawerButtons();
-    					});
-                                      },
-                                    )
-                                  : Opacity(
-                                      opacity: 0.5,
-                                      child: AbsorbPointer(
-                                          child: _buildMenuTile(
-                                              icon: Broken.cpu,
-                                              title:
-                                                  'Plugins (enable in settings)',
-                                              onTap: () {})),
+                                          ).then((_) {
+                                            _loadPluginDrawerButtons();
+                                          });
+                                        },
+                                      )
+                                    : Opacity(
+                                        opacity: 0.5,
+                                        child: AbsorbPointer(
+                                            child: _buildMenuTile(
+                                                icon: Broken.cpu,
+                                                title:
+                                                    'Plugins (enable in settings)',
+                                                onTap: () {})),
+                                      ),
+                                _buildMenuTile(
+                                  icon: Broken.cd,
+                                  title: 'Audio CD',
+                                  onTap: _showAudioCDSelection,
+                                ),
+                                if (_drawerPluginButtons.isNotEmpty) ...[
+                                  const SizedBox(height: 16),
+                                  Divider(
+                                    color: dominantColor.withValues(alpha: 0.2),
+                                    height: 1,
+                                  ),
+                                  const SizedBox(height: 16),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 8.0),
+                                    child: GlowText(
+                                      'Plugin Actions',
+                                      glowColor:
+                                          dominantColor.withValues(alpha: 0.2),
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w600,
+                                        color:
+                                            dominantColor.computeLuminance() >
+                                                    0.01
+                                                ? dominantColor
+                                                : Theme.of(context)
+                                                    .textTheme
+                                                    .bodyLarge
+                                                    ?.color,
+                                      ),
                                     ),
-                              _buildMenuTile(
-                                icon: Broken.cd,
-                                title: 'Audio CD',
-                                onTap: _showAudioCDSelection,
-                              ),
-			      if (_drawerPluginButtons.isNotEmpty) ...[
-      			        const SizedBox(height: 16),
-      			        Divider(
-      			          color: dominantColor.withValues(alpha: 0.2),
-      			          height: 1,
-      			        ),
-      			        const SizedBox(height: 16),
-      			        Padding(
-      			          padding: const EdgeInsets.symmetric(horizontal: 8.0),
-      			          child: GlowText(
-      			            'Plugin Actions',
-      			            glowColor: dominantColor.withValues(alpha: 0.2),
-      			            style: TextStyle(
-      			              fontSize: 16,
-      			              fontWeight: FontWeight.w600,
-      			              color: dominantColor.computeLuminance() > 0.01
-      			                  ? dominantColor
-      			                  : Theme.of(context).textTheme.bodyLarge?.color,
-      			            ),
-      			          ),
-      			        ),
-      			        const SizedBox(height: 8),
-      			        ..._drawerPluginButtons.map(_buildPluginButtonTile),
-      			                            ],
-			    ]
-                          ),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  ..._drawerPluginButtons
+                                      .map(_buildPluginButtonTile),
+                                ],
+                              ]),
                         ),
                       ],
                     ),
@@ -3492,7 +3504,7 @@ class _SongSelectionScreenState extends State<SongSelectionScreen>
                                 ],
                               ),
                               PopupMenuButton<SortOption>(
-				tooltip: '',
+                                tooltip: '',
                                 icon: Icon(Broken.sort, color: textColor),
                                 color: Colors.black.withValues(alpha: 0.9),
                                 shape: RoundedRectangleBorder(
@@ -3526,7 +3538,10 @@ class _SongSelectionScreenState extends State<SongSelectionScreen>
                                           if (_selectedSortOption ==
                                               SortOption.playlist)
                                             const SizedBox(width: 8),
-                                          Text('Playlist set order', style: Theme.of(context).textTheme.bodyLarge),
+                                          Text('Playlist set order',
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .bodyLarge),
                                         ],
                                       ),
                                     ),
@@ -3552,7 +3567,10 @@ class _SongSelectionScreenState extends State<SongSelectionScreen>
                                         if (_selectedSortOption ==
                                             SortOption.title)
                                           const SizedBox(width: 8),
-                                        Text('Title (A-Z)', style: Theme.of(context).textTheme.bodyLarge),
+                                        Text('Title (A-Z)',
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodyLarge),
                                       ],
                                     ),
                                   ),
@@ -3577,7 +3595,10 @@ class _SongSelectionScreenState extends State<SongSelectionScreen>
                                         if (_selectedSortOption ==
                                             SortOption.titleReversed)
                                           const SizedBox(width: 8),
-                                        Text('Title (Z-A)', style: Theme.of(context).textTheme.bodyLarge),
+                                        Text('Title (Z-A)',
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodyLarge),
                                       ],
                                     ),
                                   ),
@@ -3602,7 +3623,10 @@ class _SongSelectionScreenState extends State<SongSelectionScreen>
                                         if (_selectedSortOption ==
                                             SortOption.artist)
                                           const SizedBox(width: 8),
-                                        Text('Artist (A-Z)', style: Theme.of(context).textTheme.bodyLarge),
+                                        Text('Artist (A-Z)',
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodyLarge),
                                       ],
                                     ),
                                   ),
@@ -3627,7 +3651,10 @@ class _SongSelectionScreenState extends State<SongSelectionScreen>
                                         if (_selectedSortOption ==
                                             SortOption.artistReversed)
                                           const SizedBox(width: 8),
-                                        Text('Artist (Z-A)', style: Theme.of(context).textTheme.bodyLarge),
+                                        Text('Artist (Z-A)',
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodyLarge),
                                       ],
                                     ),
                                   ),
@@ -3652,7 +3679,10 @@ class _SongSelectionScreenState extends State<SongSelectionScreen>
                                         if (_selectedSortOption ==
                                             SortOption.genre)
                                           const SizedBox(width: 8),
-                                        Text('Genre (A-Z)', style: Theme.of(context).textTheme.bodyLarge),
+                                        Text('Genre (A-Z)',
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodyLarge),
                                       ],
                                     ),
                                   ),
@@ -3677,7 +3707,10 @@ class _SongSelectionScreenState extends State<SongSelectionScreen>
                                         if (_selectedSortOption ==
                                             SortOption.genreReversed)
                                           const SizedBox(width: 8),
-                                        Text('Genre (Z-A)', style: Theme.of(context).textTheme.bodyLarge),
+                                        Text('Genre (Z-A)',
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodyLarge),
                                       ],
                                     ),
                                   ),
@@ -4207,74 +4240,81 @@ class _EnhancedSongListTileState extends State<EnhancedSongListTile>
                                             : null,
                                       ),
                                       const SizedBox(width: 16),
-				      Expanded(
-				        child: Column(
-				          crossAxisAlignment: CrossAxisAlignment.start,
-				          children: [
-				            Stack(
-				              children: [
-				                // This text stays visible in the list tile
-				                Text(
-				                  widget.song.title,
-				                  style: TextStyle(
-				                    color: textColor,
-				                    fontSize: 16,
-				                    fontWeight: FontWeight.w500,
-				                  ),
-				                ),
-				                // Invisible Hero that will animate to the destination
-				                Opacity(
-				                  opacity: 0.0,
-				                  child: Hero(
-				                    tag: 'title-${widget.song.path}',
-				                    child: Material(
-				                      color: Colors.transparent,
-				                      child: Text(
-				                        widget.song.title,
-				                        style: TextStyle(
-				                          color: textColor,
-				                          fontSize: 16,
-				                          fontWeight: FontWeight.w500,
-				                        ),
-				                      ),
-				                    ),
-				                  ),
-				                ),
-				              ],
-				            ),
-				            const SizedBox(height: 4),
-				            Stack(
-				              children: [
-				                // This text stays visible in the list tile
-				                Text(
-				                  '${widget.song.artists?.join('/') ?? widget.song.artist} • ${widget.song.album} ${widget.song.genre != "Unknown Genre" ? '•  ${widget.song.genre}' : ""}',
-				                  style: TextStyle(
-				                    color: textColor.withValues(alpha: 0.8),
-				                    fontSize: 14,
-				                  ),
-				                ),
-				                // Invisible Hero that will animate to the destination
-				                Opacity(
-				                  opacity: 0.0,
-				                  child: Hero(
-				                    tag: 'artist-${widget.song.path}',
-				                    child: Material(
-				                      color: Colors.transparent,
-				                      child: Text(
-				                        '${widget.song.artists?.join('/') ?? widget.song.artist} • ${widget.song.album} ${widget.song.genre != "Unknown Genre" ? '•  ${widget.song.genre}' : ""}',
-				                        style: TextStyle(
-				                          color: textColor.withValues(alpha: 0.8),
-				                          fontSize: 14,
-				                        ),
-				                      ),
-				                    ),
-				                  ),
-				                ),
-				              ],
-				            ),
-				          ],
-				        ),
-				      ),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Stack(
+                                              children: [
+                                                // This text stays visible in the list tile
+                                                Text(
+                                                  widget.song.title,
+                                                  style: TextStyle(
+                                                    color: textColor,
+                                                    fontSize: 16,
+                                                    fontWeight: FontWeight.w500,
+                                                  ),
+                                                ),
+                                                // Invisible Hero that will animate to the destination
+                                                Opacity(
+                                                  opacity: 0.0,
+                                                  child: Hero(
+                                                    tag:
+                                                        'title-${widget.song.path}',
+                                                    child: Material(
+                                                      color: Colors.transparent,
+                                                      child: Text(
+                                                        widget.song.title,
+                                                        style: TextStyle(
+                                                          color: textColor,
+                                                          fontSize: 16,
+                                                          fontWeight:
+                                                              FontWeight.w500,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                            const SizedBox(height: 4),
+                                            Stack(
+                                              children: [
+                                                // This text stays visible in the list tile
+                                                Text(
+                                                  '${widget.song.artists?.join('/') ?? widget.song.artist} • ${widget.song.album} ${widget.song.genre != "Unknown Genre" ? '•  ${widget.song.genre}' : ""}',
+                                                  style: TextStyle(
+                                                    color: textColor.withValues(
+                                                        alpha: 0.8),
+                                                    fontSize: 14,
+                                                  ),
+                                                ),
+                                                // Invisible Hero that will animate to the destination
+                                                Opacity(
+                                                  opacity: 0.0,
+                                                  child: Hero(
+                                                    tag:
+                                                        'artist-${widget.song.path}',
+                                                    child: Material(
+                                                      color: Colors.transparent,
+                                                      child: Text(
+                                                        '${widget.song.artists?.join('/') ?? widget.song.artist} • ${widget.song.album} ${widget.song.genre != "Unknown Genre" ? '•  ${widget.song.genre}' : ""}',
+                                                        style: TextStyle(
+                                                          color: textColor
+                                                              .withValues(
+                                                                  alpha: 0.8),
+                                                          fontSize: 14,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
+                                      ),
                                     ],
                                   ),
                                 );

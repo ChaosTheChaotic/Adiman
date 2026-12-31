@@ -60,6 +60,7 @@
           libayatana-appindicator # For flutter notifications plugin
           gtk3
           wayland
+          virtualgl
 
           openssl
           openssl.dev
@@ -81,7 +82,7 @@
         ];
 
         nativeBuildInputs = with pkgs; [
-          libsigcxx
+          libsigcxx_2_0
           stdenv.cc
           gnumake
           binutils
@@ -113,28 +114,28 @@
           ++ graphics;
 
         alsaConfig = pkgs.writeText "alsa-nix.conf" ''
-              <${pkgs.alsa-lib}/share/alsa/alsa.conf>
+          <${pkgs.alsa-lib}/share/alsa/alsa.conf>
 
-              pcm_type.pipewire {
-                lib ${pkgs.pipewire}/lib/alsa-lib/libasound_module_pcm_pipewire.so
-              }
-              ctl_type.pipewire {
-                lib ${pkgs.pipewire}/lib/alsa-lib/libasound_module_ctl_pipewire.so
-              }
-              pcm_type.pulse {
-                lib ${pkgs.alsa-plugins}/lib/alsa-lib/libasound_module_pcm_pulse.so
-              }
-              ctl_type.pulse {
-                lib ${pkgs.alsa-plugins}/lib/alsa-lib/libasound_module_ctl_pulse.so
-              }
+          pcm_type.pipewire {
+            lib ${pkgs.pipewire}/lib/alsa-lib/libasound_module_pcm_pipewire.so
+          }
+          ctl_type.pipewire {
+            lib ${pkgs.pipewire}/lib/alsa-lib/libasound_module_ctl_pipewire.so
+          }
+          pcm_type.pulse {
+            lib ${pkgs.alsa-plugins}/lib/alsa-lib/libasound_module_pcm_pulse.so
+          }
+          ctl_type.pulse {
+            lib ${pkgs.alsa-plugins}/lib/alsa-lib/libasound_module_ctl_pulse.so
+          }
 
-              pcm.!default {
-                type pipewire
-              }
-              ctl.!default {
-                type pipewire
-              }
-          	'';
+          pcm.!default {
+            type pipewire
+          }
+          ctl.!default {
+            type pipewire
+          }
+        '';
       in
       {
         devShell = pkgs.mkShell {
@@ -162,10 +163,10 @@
           ALSA_CONFIG_PATH = alsaConfig;
 
           shellHook = ''
-            						export CARGO_MANIFEST_DIR=$(pwd)
-            						BUNDLE_PATH="$(pwd)/build/linux/x64/debug/bundle/lib:$(pwd)/build/linux/x64/release/bundle/lib:$(pwd)/build/linux/arm64/debug/bundle/lib:$(pwd)/build/linux/arm64/release/bundle/lib"
-                        HOST_DRIVER_PATH="/run/opengl-driver/lib:/run/opengl-driver-32/lib"
-            						export LD_LIBRARY_PATH="$STORE_LD_LIBRARY_PATH:$BUNDLE_PATH:$HOST_DRIVER_PATH:$LD_LIBRARY_PATH"
+            export CARGO_MANIFEST_DIR=$(pwd)
+            BUNDLE_PATH="$(pwd)/build/linux/x64/debug/bundle/lib:$(pwd)/build/linux/x64/release/bundle/lib:$(pwd)/build/linux/arm64/debug/bundle/lib:$(pwd)/build/linux/arm64/release/bundle/lib"
+            HOST_DRIVER_PATH="/run/opengl-driver/lib:/run/opengl-driver-32/lib"
+            export LD_LIBRARY_PATH="$STORE_LD_LIBRARY_PATH:$BUNDLE_PATH:$HOST_DRIVER_PATH:$LD_LIBRARY_PATH"
           '';
         };
       }

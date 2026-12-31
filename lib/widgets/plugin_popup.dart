@@ -113,10 +113,10 @@ class _PluginPopupDialogState extends State<PluginPopupDialog> {
       color: Colors.transparent,
       borderRadius: BorderRadius.circular(15),
       child: InkWell(
-      onTap: () => handlePluginButtonTap({
-        'pluginPath': widget.pluginPath,
-        'button': button,
-      }, context, widget.dominantColor),
+        onTap: () => handlePluginButtonTap({
+          'pluginPath': widget.pluginPath,
+          'button': button,
+        }, context, widget.dominantColor),
         borderRadius: BorderRadius.circular(15),
         splashColor: widget.dominantColor.withAlpha(50),
         highlightColor: widget.dominantColor.withAlpha(30),
